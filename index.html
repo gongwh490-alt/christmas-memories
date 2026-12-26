@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#031331">
+  <meta name="robots" content="noindex,nofollow,noimageindex">
+  <title>Merry Christmas · 圣诞回忆</title>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="great-vibes.woff2">
+  <link rel="preload" as="image" href="aurora.webp">
+  <link rel="stylesheet" href="winter.css">
+  <script defer src="years.js"></script>
+  <script defer src="three.min.js"></script>
+  <script defer src="fir.js"></script>
+  <script defer src="winter.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3.1" ry="2.35" transform="rotate(-18 6 18)"/><ellipse cx="17" cy="16" rx="3.1" ry="2.35" transform="rotate(-18 17 16)"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 11a8.1 8.1 0 1 1 2.2 6.6M4 5.5V11h5.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M9.5 3.8C8.7 10.1 7.3 11.7 2 13c5.3 1.1 6.7 2.7 7.5 9 .9-6.3 2.3-7.9 7.6-9C11.8 11.7 10.4 10.1 9.5 3.8Z"/><path d="M18 1v7m-3.4-3.5h6.8M19 16v5m-2.5-2.5h5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="rotate" viewBox="0 0 32 24"><path d="M8 6C4 7 2 9 2 11c0 3 6 5 13 5m-4-3 4 3-4 3M24 16c4-1 6-3 6-5 0-3-6-5-13-5m4-3-4 3 4 3"/></symbol>
+  <symbol id="tree" viewBox="0 0 24 24"><path d="M12 2 6 10h3l-5 7h16l-5-7h3zM12 17v5"/></symbol>
+  <symbol id="mix" viewBox="0 0 24 24"><path d="m17 4 3 3-3 3m0 4 3 3-3 3M4 7h2.4c4 0 6 10 10 10H20M4 17h2.4c1.5 0 2.5-1 3.5-2.3M14 9.4C15 8 15.4 7 17 7h3"/></symbol>
+ </defs>
+</svg>
+<main id="stage" class="forming" aria-label="圣诞照片树">
+ <div id="lake"></div>
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <canvas id="gl" aria-hidden="true"></canvas>
+ <canvas id="fx" aria-hidden="true"></canvas>
+ <div id="prints"></div>
+ <section id="greeting">
+   <div class="yearline"><i></i><span id="year"></span><select id="years" aria-label="选择年份" hidden></select><i></i></div>
+   <h1 lang="en"><span>Merry</span> <span>Christmas</span></h1>
+   <p id="wish"></p>
+   <button class="primary" id="open"><svg><use href="#spark"/></svg>展开回忆</button>
+ </section>
+ <div id="hint"><svg><use href="#rotate"/></svg>拖动旋转<span></span>轻点照片</div>
+ <div id="galaxy" hidden>
+   <div id="instruction">拖动星球，轻点照片</div>
+   <div id="galaxyTools"><button class="primary" id="back"><svg><use href="#tree"/></svg>收回圣诞树</button><button class="primary" id="random"><svg><use href="#mix"/></svg>换一张</button></div>
+ </div>
+ <div class="tools left"><button id="music" title="开启音乐" aria-label="开启音乐" aria-pressed="false"><svg><use href="#note"/></svg><span id="musicLabel">开启音乐</span></button></div>
+ <div class="tools right">
+  <button id="replay" title="重播开场" aria-label="重播开场"><svg><use href="#again"/></svg></button>
+  <button id="fullscreen" title="进入全屏" aria-label="进入全屏"><svg><use href="#expand"/></svg></button>
+ </div>
+ <div id="message" role="status"></div>
+</main>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="圣诞相册" hidden>
+  <div id="pic">
+   <div class="top"><span id="count"></span><button aria-label="关闭照片" id="close"><svg><use href="#cross"/></svg></button></div>
+   <div id="frame"><img draggable="false" alt="" id="large"></div>
+   <div class="bottom"><button id="prev" aria-label="上一张"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><span id="caption" aria-live="polite"></span><button id="next" aria-label="下一张"><svg><use href="#arrow"/></svg></button></div>
+  </div>
+</div>
+<audio id="audio" preload="none" loop src="waltz.mp3"></audio>
+<noscript>请启用 JavaScript，点亮圣诞树。</noscript>
+</body>
+</html>
