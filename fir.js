@@ -10,14 +10,14 @@ function createFir(canvas) {
   const sea=()=>({p:[],c:[],meta:[],target:[]})
   const blades=sea(), leaves=sea(), lights=sea(), bulbs=sea()
   function emit(batch,xyz,color,size,kind,shine,phase=rand()){
-    const a=rand()*TAU, v=rand()*2-1, u=sqrt(1-v*v),r=3.01*pow(rand(),.35)*(phase<.074&&kind!==5?1.46:1)
+    const a=rand()*TAU, v=rand()*2-1, u=sqrt(1-v*v),r=3.015*pow(rand(),rand()<.44?.065:.36)*(phase<.048&&kind!==5?1.31:1)
     batch.target.push(r*u*sin(a),r*v,r*u*cos(a))
     batch.p.push(...xyz)
     batch.c.push(...color)
     batch.meta.push(size,kind,shine,phase)
   }
   const tint=(c,v)=>[c[0]*v,c[1]*v,c[2]*v]
-  const greens=[[.14,.77,.37],[.13,.94,.59],[.34,.92,.32],[.62,1,.44],[.05,.62,.37],[.18,.9,.45],[.65,.97,.39]]
+  const greens=[[.055,.56,.30],[.052,.71,.45],[.18,.65,.24],[.49,.81,.32],[.039,.47,.29],[.095,.64,.33],[.52,.74,.31]]
   const fire=[[1,.57,.16],[1,.87,.46],[1,.98,.79],[1,.7,.22],[1,.87,.44]]
   const radius=f=>.084+2.30*pow(f,.91)
   const elev=f=>3.13-f*6.02
@@ -53,7 +53,7 @@ function createFir(canvas) {
             emit(blades,end,c,1,-1,1,p)
           }
           emit(leaves,end,c,between(.017,.053),0,between(.55,1),p)
-          if(rand()<.12)emit(lights,end,pick(greens),between(.034,.108),1,between(.46,.96))
+          if(rand()<.088)emit(lights,end,pick(greens),between(.034,.108),1,between(.46,.96))
           if(rand()<.018)emit(lights,end,pick(fire),between(.038,.122),1,between(.7,1.3))
         }
       }
@@ -65,7 +65,7 @@ function createFir(canvas) {
     emit(leaves,rect(radius(f)*between(.15,.87),rand()*TAU,elev(f)),tint(pick(greens),between(.23,.59)),between(.043,.104),0,.85)
   }
   // The garland is a helix of bright beads plus two loosely braided filaments.
-  for(let i=0;i<6900;i++){
+  for(let i=0;i<5700;i++){
     const t=pow(rand(),.8),a=-t*TAU*4.18+1.7, band=i%5
     const haze=band<2?pow(rand(),2)*.18:.02, wave=band===2?.038:band===3?-.038:0
     let r=radius(t)*1.066+.09+between(-haze,haze)+wave*cos(95*t)
@@ -81,8 +81,8 @@ function createFir(canvas) {
     const pos=rect(r,a,elev(f)+between(-.06,.2)), scale=between(.52,1.38)*(.65+.35*f)
     const gold=pick(fire),kind=rand()
     if(i<168){
-      const col=kind<.42?[.94,.044,.068]:kind<.54?[.02,.77,.52]:[1,.68,.12]
-      emit(bulbs,rect(radius(f)*1.07,a,pos[1]),col,scale*between(.105,.211),5,1)
+      const col=kind<.55?[.97,.036,.068]:kind<.68?[.03,.67,.44]:[1,.61,.12]
+      emit(bulbs,rect(radius(f)*1.07,a,pos[1]),col,scale*between(.119,.234),5,1)
     }else{
       let col=kind<.08?[1,.14,.08]:gold
       emit(lights,pos,col,scale*.163,1,1.2)
@@ -95,6 +95,18 @@ function createFir(canvas) {
     emit(lights,rect(radius(f)+.12+pow(rand(),2)*.54,a,elev(f)+between(-.18,.35)),rand()<.5?pick(fire):pick(greens),between(.013,.079),6,between(.56,1))
   }
 
+  // The extra particles live on the surface of the globe, in 3D spiral bands.
+  const orbits=sea()
+  for(let i=0;i<(mobile?4200:7400);i++){
+    const f=rand(),theta=f*TAU*2.42+TAU/3*(i%3),phi=PI*(f-.5)
+    const a=theta+between(-.18,.18)*(i%4===0?.125:1)
+    const rad=between(2.968,3.049), y=rad*sin(phi)
+    orbits.p.push(0,0,0)
+    orbits.target.push(...rect(rad*cos(phi),a,y))
+    const color=i%9<2?[.21,.97,.69]:i%9<4?[1,.22,.18]:pick(fire)
+    orbits.c.push(...color)
+    orbits.meta.push(between(.018,.078),7,between(.4,1),rand())
+  }
   let renderer
   try{
     const context=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,powerPreference:'high-performance'})
@@ -116,19 +128,40 @@ function createFir(canvas) {
       float kind=aStyle.y, id=aStyle.w;
       vec3 p=position;
       float level=clamp((position.y+3.06)/6.36,0.,1.);
-      float appear=smoothstep(-.085,.08,uGrow-level-.045*id);
-      float front=smoothstep(-.03,.13,uGrow-level);
-      p.y-=(1.-front)*.28;
+      float delay=uGrow-level-.043*id;
+      float front=smoothstep(-.063,.113,delay);
+      float appear=smoothstep(-.109,.046,delay);
       float scatter=smoothstep(0.,1.,clamp((uOpen-.14*id)*1.17,0.,1.));
       float wave=sin(scatter*3.14159);
-      float spiral=(1.-front)*.66+wave*(.48+id*.83);
-      mat2 turn=mat2(cos(spiral),sin(spiral),-sin(spiral),cos(spiral));
       float flick=sin(id*307.05+uTime*(1.45+id*2.51));
-      p.xz*=.82+.18*front;
-      if(kind==6.)p.y+=flick*.069;
-      p=mix(p,aTarget*(1.+.032*flick),scatter);
-      p.xz=turn*p.xz*(1.+.36*wave);
-      p.y+=wave*(id-.5)*1.92;
+      float arrive=1.-front;
+      float mist=0.;
+      if(kind<.5){
+        p.y-=arrive*.39;
+        p.xz*=1.+arrive*arrive*.58;
+      }else if(kind!=5.&&kind!=7.&&arrive>.0){
+        // Points drift in from different depths and curl tangentially into their branches.
+        float seed=fract(id*734.754);
+        float lengthIn=.14+.47*seed;
+        float run=smoothstep(-lengthIn,.115,delay);
+        float away=1.-run;
+        mist=smoothstep(-lengthIn-.082,-lengthIn+.084,delay)*(1.-front);
+        float r=(.68+seed*6.08)*away*away;
+        float angle=id*410.63+run*5.25+uTime*.88;
+        p+=vec3(sin(angle)*r,away*(4.9*cos(id*217.)-.83),cos(angle)*r);
+        appear=max(appear,mist);
+      }else if(kind==5.)appear=front;
+      if(kind==6.)p.y+=flick*.081;
+      float spiral=arrive*(.57+id*.71)+wave*(.66+id*.95);
+      vec3 target=aTarget;
+      if(kind==7.){
+        spiral+=.16*sin(target.y*1.6+uTime*.82)+uTime*.144;
+        appear=smoothstep(.39,.9,scatter);
+      }
+      mat2 turn=mat2(cos(spiral),sin(spiral),-sin(spiral),cos(spiral));
+      p=mix(p,target*(1.+(kind==7.?.009:.026)*flick),scatter);
+      p.xz=turn*p.xz*(1.+.42*wave);
+      p.y+=wave*(id-.5)*2.32;
       vec4 mv=modelViewMatrix*vec4(p,1.);
       gl_Position=projectionMatrix*mv;
       float surface=mv.z+20.;
@@ -138,21 +171,32 @@ function createFir(canvas) {
       float size=aStyle.x;
       vec3 tint=aTint;
       float change=step(.5,kind);
-      float visibility=mix(.42+.58*face,.04+.96*face,change);
+      float visibility=mix(.47+.53*face,.035+.965*face,change);
       float burn=pow(max(0.,flick),7.);
       if(kind<.5){
         strength*=1.-smoothstep(.03,.45,scatter);
       }else{
         float flare=step(.85,id)*burn;
-        tint=mix(tint,mix(vec3(1.,.46,.09),vec3(1.,.93,.72),id),scatter*(kind==5.?0.:.92));
+        if(kind!=5.&&kind!=7.){
+           vec3 sunset=mix(vec3(1.,.34,.046),vec3(1.,.92,.68),id);
+           if(id<.14)sunset=vec3(.09,.84,.66);
+           tint=mix(tint,sunset,scatter*.97);
+           tint=mix(tint,mix(vec3(1.,.39,.09),vec3(1.,.99,.81),id),mist);
+           strength*=1.+mist*.73;
+           size*=1.+mist*.61;
+        }
         strength*=(.71+burn*.93+.21*flick+wave*.73);
-        if(kind==2.)strength*=.8;
+        if(kind==2.)strength*=.69;
+        if(kind==7.){
+          float bead=.5+.5*sin(12.*aTarget.y+uTime*2.28);
+          strength*=.46+1.26*pow(bead,6.);
+        }
         if(kind==4.)strength*=.61;
         if(kind!=5.){
-          size*=mix(kind==2.?1.:(kind==4.?.98:.95),kind==4.?.95:(.56+pow(id,7.)*1.88),scatter);
-          strength*=mix(kind==2.?.95:.84,.23+.54*id,scatter);
-        }else size*=1.+scatter*.56;
-        size*=1.+flare*.45;
+          size*=mix(kind==2.?1.:(kind==4.?.98:.95),kind==4.?.95:(.52+pow(id,7.)*1.63),scatter);
+          strength*=mix(kind==2.?.95:.84,.18+.51*id,scatter);
+        }else size*=1.+scatter*.21;
+        size*=1.+flare*.39;
       }
       vTint=tint;
       vInfo=vec4(kind,appear*visibility*strength,lum,face);
@@ -204,6 +248,7 @@ function createFir(canvas) {
   const green=add(leaves), needles=add(blades,false,true)
   add(bulbs)
   add(lights,true)
+  const tracery=add(orbits,true)
   renderer.setClearColor(0,0)
   let prev={}
   return {renderer,draw(s){
@@ -219,6 +264,7 @@ function createFir(canvas) {
     uni.uPx.value=s.dpr*s.unit
     uni.uOpen.value=s.open
     uni.uGrow.value=s.grow
+    tracery.visible=s.open>.3
     green.visible=needles.visible=s.open<.61
     renderer.render(scene,camera)
   }}
@@ -246,7 +292,7 @@ function canvasFir(canvas,layers){
         const v=(t)=>a.p[p+t]*(1-m)+a.target[p+t]*m
         const x=v(0)*ca+v(2)*sa,z=v(2)*ca-v(0)*sa
         if(z<-.12&&m<.1)continue
-        let q=s.unit*20/(20-z),r=Math.max(.6,a.meta[j]*q*(k===0?.89:kind===5?.5:.29))
+        let q=s.unit*20/(20-z*ct-v(1)*st),r=Math.max(.6,a.meta[j]*q*(k===0?.89:kind===5?.5:.29))
         if(k===1)r*=.8+.34*Math.sin(s.time*2+i)+m*.55
         ctx.globalAlpha=k?.95:.91*(1-m)
         ctx.fillStyle=k&&m>.5&&i%5?'#ffe5a3':sprites[k][i]

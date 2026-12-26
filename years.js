@@ -3,7 +3,7 @@
 // 完整照片始终按原始宽高比展示。可继续增加照片，位置会自动分配。
 window.christmasYears = {
   2026: {
-    greeting: "愿你岁岁欢喜，年年有光",
+    location: "In Edinburgh",
     photos: [
       {file:"2026-01.webp", thumb:"mini-01.webp", caption:"草莓松饼与热可可", focus:"50% 66%"},
       {file:"2026-02.webp", thumb:"mini-02.webp", caption:"旋转木马前的你", focus:"44% 45%"},
