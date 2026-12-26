@@ -331,8 +331,27 @@ stage.addEventListener('wheel',e=>{
 function fill(i){
  active=last=(i+n)%n
  const p=photos[active]
- $('large').src=p.file
- $('large').alt=p.caption||'圣诞照片'
+ // Start with the cached hanging print. A slow download never replaces a newer selection.
+ const image=$('large'), small=prints[active].el.querySelector('img')
+ const sizeFor=source=>{
+   if(!source.naturalHeight)return
+   const ratio=source.naturalWidth/source.naturalHeight
+   const available='min(76vh, var(--h) - 156px - env(safe-area-inset-top) - env(safe-area-inset-bottom))'
+   image.style.width='min(86vw,1150px,calc('+available+' * '+ratio+'))'
+ }
+ image.style.width=''
+ image.alt=p.caption||'圣诞照片'
+ if(p.thumb&&small.naturalHeight){
+   sizeFor(small)
+   image.src=p.thumb
+   const original=new Image()
+   original.onload=()=>{
+     if(photos[active]!==p||closing)return
+     sizeFor(original)
+     image.src=original.src
+   }
+   original.src=p.file
+ }else image.src=p.file
  $('caption').textContent=p.caption||'圣诞回忆'
  $('count').textContent=[active+1,n].map(k=>String(k).padStart(2,'0')).join('  /  ')
 }
